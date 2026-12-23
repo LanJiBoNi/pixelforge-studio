@@ -388,6 +388,7 @@ input[type=range]::-moz-range-thumb{width:10px;height:10px;border-radius:2px;bac
   background:rgba(17,18,23,.92);border:1px solid rgba(245,158,11,.5);border-radius:4px;padding:6px 10px;z-index:8;
 }
 
+.lang-btn{width:auto;min-width:30px;padding:0 6px;font-family:var(--mono);font-size:10px;letter-spacing:.06em}
 /* Mobile dock hidden by default */
 .dock{display:none}
 
@@ -406,6 +407,7 @@ input[type=range]::-moz-range-thumb{width:10px;height:10px;border-radius:2px;bac
   .doc-meta #docFrames,.doc-meta .dot:nth-of-type(2){display:none}
   .icon-btn{width:28px;height:28px}
   .icon-btn.sfx{display:none}
+  .lang-btn{width:auto;min-width:28px;padding:0 5px;font-size:9px}
   .btn-primary{height:28px;padding:0 10px;font-size:10px;letter-spacing:.08em}
   .btn-primary span{display:none}
   .btn-primary svg{width:15px;height:15px}
@@ -522,6 +524,7 @@ input[type=range]::-moz-range-thumb{width:10px;height:10px;border-radius:2px;bac
     </div>
 
     <div class="tb-right">
+      <button class="icon-btn lang-btn" id="langBtn" title="Switch language" aria-label="Language">中文</button>
       <button class="icon-btn" id="undoBtn" title="Undo (Ctrl+Z)" aria-label="Undo">
         <svg viewBox="0 0 16 16"><path d="M12 12a5 5 0 1 0-8-4"/><path d="M4 4v4h4"/></svg>
       </button>
@@ -2297,6 +2300,157 @@ render();
 drawPreview();
 updateCursor();
 
+})();
+</script>
+<script>
+/* ==================== LANGUAGE LAYER (EN ⇄ 中文) ==================== */
+(function () {
+  const DICT = {
+    'PIXEL TOOLS': '像素工具', 'PENCIL': '铅笔', 'ERASER': '橡皮', 'FILL': '填充',
+    'LINE': '直线', 'RECT': '矩形', 'ELLIPSE': '椭圆', 'PICKER': '取色', 'PAN': '平移',
+    'BRUSH': '笔刷', '1 PX': '1 像素', '2 PX': '2 像素', '3 PX': '3 像素', '4 PX': '4 像素',
+    'RETRO 16': '复古 16 色', 'FOREGROUND': '前景色', 'RECENT': '最近',
+    'TRANS': '透明', 'GRID': '网格', 'ONION': '洋葱皮', 'MIRROR X': '水平镜像',
+    'MIRROR Y': '垂直镜像', 'FIT': '适应',
+    'PREVIEW': '预览', 'LIVE': '实时', 'FPS': '帧率', 'ZOOM': '缩放',
+    'BG': '背景', 'DARK': '暗', 'CHECK': '棋盘', 'LIGHT': '亮',
+    'LAYERS': '图层', '＋ LAYER': '＋ 图层', 'ALPHA': '透明度',
+    'GLOW': '发光层', 'SPRITE': '主体层', 'BACKDROP': '底色层',
+    'LOOP': '循环', 'FRAMES': '帧', 'EXPORT': '导出', 'EXPORT BUILD': '导出构建',
+    'COPY': '复制', 'COPIED': '已复制', 'CLOSE': '关闭',
+    'IMPORT IMAGE': '导入图片', 'IMG': '图片',
+    'Drop an image here': '把图片拖到这里',
+    'or click to browse — any resolution, downscaled to pixels': '或点击选择文件 — 任意分辨率，自动降采样为像素',
+    'NO IMAGE LOADED': '尚未载入图片', 'SIZE': '尺寸', 'AUTO': '自动', 'COLOR': '颜色',
+    'CUTOFF': '阈值', 'CANCEL': '取消', 'NEW FRAME': '新建帧', 'PLACE ON CANVAS': '放到画布',
+    'ANY SIZE · PNG JPG WEBP GIF · AUTO FIT TO 64 × 64': '任意尺寸 · PNG JPG WEBP GIF · AUTO 适配 64 × 64',
+    'Spritesheet': '精灵图', 'Current frame PNG': '当前帧 PNG', 'Palette JSON': '调色板 JSON',
+    'Copy CSS animation': '复制 CSS 动画',
+    'All frames stitched horizontally, plays with CSS steps()': '所有帧横向拼接，可用 CSS steps() 播放',
+    'Current frame at native pixels, transparent background': '当前帧原生像素，透明背景',
+    'Size / frame count / FPS / PICO-8 palette + layer stack': '尺寸 / 帧数 / 帧率 / PICO-8 色板 + 图层栈',
+    'steps() sprite animation, paste straight into a project': 'steps() 精灵动画，可直接粘进项目',
+    '16-BIT STUDIO': '16-BIT 工作室', 'UNTITLED_01': '未命名_01',
+    'Undo (Ctrl+Z)': '撤销 (Ctrl+Z)', 'Redo (Ctrl+Shift+Z)': '重做 (Ctrl+Shift+Z)',
+    'Retro chip sound': '复古芯片音效', 'Import image → pixels': '导入图片转像素',
+    'Export build': '导出构建', 'Custom color': '自定义颜色', 'Pixel grid (toggle)': '像素网格（切换）',
+    'Onion skin: previous frame amber / next frame mint': '洋葱皮：上一帧琥珀 / 下一帧薄荷',
+    'Mirror horizontally': '水平镜像', 'Mirror vertically': '垂直镜像',
+    'Zoom out': '缩小', 'Zoom in': '放大', 'Fit to view': '适应窗口',
+    'Play / pause animation': '播放 / 暂停动画', 'Add blank frame': '新增空白帧',
+    'Duplicate frame': '复制帧', 'Delete frame': '删除帧',
+    'Undo': '撤销', 'Redo': '重做', 'Sound toggle': '声音开关',
+    'Import image': '导入图片', 'Export': '导出', 'Close': '关闭', 'Language': '语言',
+    'pencil ·': '铅笔 ·', 'eraser ·': '橡皮 ·', 'fill': '填充', 'line ·': '直线 ·',
+    'rect ·': '矩形 ·', 'ellipse': '椭圆', 'picker ·': '取色 ·', 'pan ·': '平移 ·',
+    'brush': '笔刷'
+  };
+  const RULES = [
+    [/^(\d+) FR$/, '$1 帧'],
+    [/^(\d+) FRAMES$/, '$1 帧'],
+    [/^(\d+) FRAMES · (\d+) × (\d+) · (\d+) FPS$/, '$1 帧 · $2 × $3 · $4 FPS'],
+    [/^LAYER (\d+)$/, '图层 $1'],
+    [/^(\d+) COLORS  ·  (.*)$/, '$1 种颜色  ·  $2'],
+    [/·\s+TRUE RGB$/, '·  真彩色']
+  ];
+  const ATTRS = ['title', 'aria-label', 'placeholder'];
+  const OPT = { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ATTRS };
+  let LANG = 'zh';
+  let ob = null, pending = false;
+  const textOrig = new WeakMap();
+  const attrOrig = new WeakMap();
+
+  function zhFrom(en) {
+    if (Object.prototype.hasOwnProperty.call(DICT, en)) return DICT[en];
+    for (let i = 0; i < RULES.length; i++) {
+      const re = RULES[i][0];
+      if (re.test(en)) return en.replace(re, RULES[i][1]);
+    }
+    return null;
+  }
+
+  function syncLangBtn() {
+    const b = document.getElementById('langBtn');
+    if (!b) return;
+    const label = LANG === 'zh' ? 'EN' : '中文';
+    const tip = LANG === 'zh' ? 'Switch to English' : 'Switch to Chinese';
+    if (b.textContent !== label) b.textContent = label;
+    if (b.getAttribute('title') !== tip) b.setAttribute('title', tip);
+    if (b.getAttribute('aria-label') !== tip) b.setAttribute('aria-label', tip);
+  }
+
+  function walk(root, dir) {
+    const tw = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
+    let n;
+    while ((n = tw.nextNode())) {
+      const raw = n.nodeValue;
+      const key = raw ? raw.trim() : '';
+      if (!key) continue;
+      if (dir === 'zh') {
+        const zh = zhFrom(key);
+        if (zh === null || zh === key) continue;
+        if (!textOrig.has(n)) textOrig.set(n, raw);
+        n.nodeValue = raw.replace(key, zh);
+      } else {
+        const orig = textOrig.get(n);
+        if (orig !== undefined && n.nodeValue !== orig) n.nodeValue = orig;
+      }
+    }
+    const nodes = root.querySelectorAll ? root.querySelectorAll('[title],[aria-label],[placeholder]') : [];
+    for (let i = 0; i < nodes.length; i++) {
+      const e = nodes[i];
+      if (dir === 'zh') {
+        let bag = attrOrig.get(e);
+        for (let k = 0; k < ATTRS.length; k++) {
+          const a = ATTRS[k];
+          const v = e.getAttribute(a);
+          if (!v) continue;
+          const zh = zhFrom(v.trim());
+          if (zh === null || zh === v) continue;
+          if (!bag) { bag = {}; attrOrig.set(e, bag); }
+          if (!(a in bag)) bag[a] = v;
+          e.setAttribute(a, zh);
+        }
+      } else {
+        const bag = attrOrig.get(e);
+        if (!bag) continue;
+        for (const a in bag) if (e.getAttribute(a) !== bag[a]) e.setAttribute(a, bag[a]);
+      }
+    }
+  }
+
+  function applyLang() {
+    if (ob) ob.disconnect();
+    try { walk(document.body, LANG); } finally { syncLangBtn(); if (ob) ob.observe(document.body, OPT); }
+  }
+
+  function schedule() {
+    if (pending) return;
+    pending = true;
+    setTimeout(function () { pending = false; if (LANG === 'zh') applyLang(); }, 40);
+  }
+
+  function setLang(l) {
+    LANG = l === 'en' ? 'en' : 'zh';
+    try { localStorage.setItem('pf_lang', LANG); } catch (e) {}
+    applyLang();
+  }
+
+  document.addEventListener('click', function (e) {
+    if (e.target && e.target.closest && e.target.closest('#langBtn')) setLang(LANG === 'zh' ? 'en' : 'zh');
+  });
+
+  let saved = null;
+  try { saved = localStorage.getItem('pf_lang'); } catch (e) {}
+  LANG = saved === 'en' ? 'en' : 'zh';
+
+  function boot() {
+    applyLang();
+    ob = new MutationObserver(function () { schedule(); });
+    ob.observe(document.body, OPT);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
 })();
 </script>
 </body>

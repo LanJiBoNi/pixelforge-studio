@@ -18,17 +18,17 @@ Built around a pixel-art design system: slate `#111217`, charcoal `#1A1C24`, cri
 
 ## Import any image as pixels
 
-Drop an image anywhere on the page, or hit the **IMPORT** button in the toolbar.
+Drop an image anywhere on the page, or hit the **IMPORT** button in the toolbar (or paste nothing — the dialog also has a file picker).
 
 - Accepts **any resolution and any aspect ratio** (PNG, JPG, WEBP, GIF — anything the browser can decode).
-- Progressive halving downscale (repeated 2× box reduction, then a high-quality final resample) so a 4000 px photo does not alias into noise when reduced to 64 px.
-- **Size**: `AUTO` fits the longest side to the canvas, or pick a 16 / 32 / 48 target. Aspect ratio is always preserved.
+- Progressive halving downscale (repeated 2× box reduction, then a high-quality final resample) so a 4000 px photo does not alias into noise when it is reduced to 64 px.
+- **Size**: `AUTO` fits the longest side to the canvas, or pick 16 / 32 / 48 target pixels. Aspect ratio is always preserved.
 - **Color**: `TRUE RGB` keeps every color, `PICO-8` snaps each pixel to the nearest of the 16 classic arcade colors.
-- **Cutoff**: alpha threshold (0–128) decides which near-transparent pixels get dropped — useful for cut-out PNGs.
-- The preview is drawn at integer zoom with `imageSmoothingEnabled = false`, so what you see is exactly the pixel grid you get.
+- **Cutoff**: alpha threshold (0–128) decides which near-transparent pixels get dropped, useful for cut-out PNGs.
+- Preview is drawn at integer zoom with `imageSmoothingEnabled = false`, so what you see is exactly the pixel grid you will get.
 - **PLACE ON CANVAS** replaces the active layer of the current frame (undoable). **NEW FRAME** inserts a fresh frame right after the current one and places the image there.
 
-A 977 × 513 photo becomes a 64 × 34 pixel block; a 640 × 960 cut-out becomes 43 × 64 with transparency preserved.
+A 977 × 513 photo becomes a 64 × 34 pixel block; a 640 × 960 cut-out becomes 43 × 64, transparency preserved.
 
 ## Keyboard
 
@@ -58,7 +58,7 @@ Fonts are loaded from the `miaoda.feishu.cn` self-hosted Google-Fonts mirror, wi
 
 - Native JS in one `<script>` block, state in a single plain object, rendering via Canvas2D — no React, no bundler.
 - Document model: `frames[f].bufs[layer]` is a `Uint8ClampedArray(w * h * 4)`, composited bottom-up with source-over alpha at render time. Layer opacity and visibility are applied during composite, so toggling them never destroys pixels.
-- Onion skin renders neighbouring frames into an offscreen buffer and tints them with `source-in` before drawing at low alpha.
+- Onion skin renders the neighbouring frames into an offscreen buffer and tints them with `source-in` before drawing at low alpha.
 - Every pixel write goes through `wpx()` / `fillR()`, so mirror symmetry and brush size are handled in one place.
 - The demo sprite is hand-placed pixel art (a 16×16 robot drawn at 3× with a 4-frame bob and a blink on frame 3), not an embedded image.
 
